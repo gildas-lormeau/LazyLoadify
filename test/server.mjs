@@ -1,5 +1,3 @@
-/* global URL, setTimeout */
-
 // Adapted from the fidelity harness of single-file-cli. A fixture is a directory: the cases need
 // frames, images and scripts next to the page, served over http so that the extension sees ordinary
 // requests and responses, which is what the rewriter hooks.

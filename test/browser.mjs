@@ -1,4 +1,4 @@
-/* global process, WebSocket, setTimeout, clearTimeout, fetch, createImageBitmap, OffscreenCanvas, requestAnimationFrame, scrollTo, innerHeight, document, URL */
+/* global fetch, createImageBitmap, OffscreenCanvas, requestAnimationFrame, scrollTo, innerHeight, document */
 
 // Firefox, driven over WebDriver BiDi, doing three jobs: loading a page and noting when it has
 // settled, scrolling through it so that everything deferred gets loaded, and capturing and comparing

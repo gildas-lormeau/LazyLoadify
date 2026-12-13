@@ -1,5 +1,3 @@
-/* global globalThis */
-
 globalThis.createTagRewriter = (() => {
 	"use strict";
 

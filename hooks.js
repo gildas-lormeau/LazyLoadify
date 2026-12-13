@@ -1,4 +1,4 @@
-/* global globalThis, Element, Node, Document, HTMLImageElement, HTMLIFrameElement, queueMicrotask */
+/* global Element, Node, Document, HTMLImageElement, HTMLIFrameElement, queueMicrotask */
 
 (() => {
 	"use strict";

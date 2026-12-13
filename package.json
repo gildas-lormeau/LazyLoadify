@@ -5,9 +5,14 @@
 	"scripts": {
 		"test": "node --test test/*.test.mjs",
 		"test:unit": "node --test test/rewriter.test.mjs",
-		"test:fidelity": "node --test test/fidelity.test.mjs"
+		"test:fidelity": "node --test test/fidelity.test.mjs",
+		"lint": "eslint ."
 	},
 	"engines": {
 		"node": ">=22.4.0"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0"
 	}
 }
