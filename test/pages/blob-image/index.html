@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Blob image</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		An image whose address is a blob: URL, added below the fold with innerHTML, which goes through
+		no hooked setter, so only the content script sees it. Pages release such an address once the
+		image has loaded, and the content script used to replace every source with its placeholder,
+		blob: and data: included: the placeholder loaded, the page released the address, and the
+		image restored on scrolling pointed at an address that no longer existed. Broken for good, to
+		save nothing, since a blob: or data: address is not downloaded.
+
+		The first version of the extension only replaced http(s) addresses. The broken image changes
+		the pixels; the fetch of the image data is the declared expectation.
+	-->
+	<script>
+		addEventListener("DOMContentLoaded", async () => {
+			const response = await fetch("../assets/box.svg?blob-source");
+			const address = URL.createObjectURL(await response.blob());
+			document.getElementById("below").innerHTML = "<img id=\"blob\" width=\"200\" height=\"150\" alt=\"\" src=\"" + address + "\">";
+			document.getElementById("blob").addEventListener("load", () => URL.revokeObjectURL(address), { once: true });
+		});
+	</script>
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<span data-resource="../assets/box.svg?blob-source" data-expect="eager"></span>
+	<div class="spacer"></div>
+	<div id="below"></div>
+	<p>End of page</p>
+</body>
+
+</html>

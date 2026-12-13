@@ -17,6 +17,7 @@ const TAG_NAMES_WITH_SRCSET_ATTRIBUTE = new Set([IMG_TAG_NAME, SOURCE_TAG_NAME])
 const TAG_NAMES_WITH_POSTER_ATTRIBUTE = new Set([VIDEO_TAG_NAME]);
 const OBSERVED_TAGS_SELECTOR = Array.from(TAG_NAMES_WITH_SRC_ATTRIBUTE).join(",");
 const UNSENT_READY_STATE = 0;
+const HTTP_URL_TEST_REGEXP = /^https?:\/\//;
 const DOM_CONTENT_LOADED_EVENT = "DOMContentLoaded";
 const LOAD_EVENT = "load";
 const MARKED_LAZY_LOADING_VALUE = "LAZY";
@@ -141,7 +142,7 @@ function replaceSource(node, values) {
 
 function resetSource(node, attributeName) {
 	const originalValue = node[attributeName];
-	if (originalValue) {
+	if (originalValue && HTTP_URL_TEST_REGEXP.test(originalValue)) {
 		node[attributeName] = EMPTY_DATA_URI.get(node.tagName);
 		return originalValue;
 	}
