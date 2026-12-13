@@ -6,7 +6,6 @@ const SRC_ATTRIBUTE_NAME = "src";
 const SRCSET_ATTRIBUTE_NAME = "srcset";
 const POSTER_ATTRIBUTE_NAME = "poster";
 const LOADING_ATTRIBUTE_NAME = "loading";
-const LAZY_LOADING_ATTRIBUTE_VALUE = "lazy";
 const IMG_TAG_NAME = "IMG";
 const VIDEO_TAG_NAME = "VIDEO";
 const AUDIO_TAG_NAME = "AUDIO";
@@ -80,8 +79,8 @@ function getObservedNodes(mutationsList) {
 
 function matchObservedNode(node) {
 	return TAG_NAMES_WITH_SRC_ATTRIBUTE.has(node.tagName) &&
-		nodeIsHidden(node) &&
-		node[LOADING_ATTRIBUTE_NAME] != LAZY_LOADING_ATTRIBUTE_VALUE;
+		!node.hasAttribute(LOADING_ATTRIBUTE_NAME) &&
+		nodeIsHidden(node);
 }
 
 function nodeIsHidden(node) {
