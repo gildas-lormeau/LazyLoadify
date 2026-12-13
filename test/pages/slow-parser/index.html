@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Slow parser</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		The content script stops observing the document 2.5 s after the last element it handled. It
+		started counting while the page was still being parsed: a page that paused longer than that
+		between two elements (a slow script, a slow server) lost the observer halfway, and everything
+		after the pause was fetched at once.
+
+		The videos are elements neither the rewriter nor the hooks handle, so only the content script
+		can defer them (an embed would not do: its download starts before any script sees it). The
+		script between them is served 3.5 s late and blocks the parser.
+
+		Only the second video carries an expectation. The first one is there to start the count, and
+		whether it is deferred depends on a race between the content script and the media element,
+		which the content script loses in some captures.
+	-->
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<div class="spacer"></div>
+	<video width="160" height="120" preload="auto" muted src="../assets/clip.webm?before-pause"></video>
+	<script src="../assets/noop.js?delay=3500"></script>
+	<video width="160" height="120" preload="auto" muted src="../assets/clip.webm?after-pause" data-resource="../assets/clip.webm?after-pause" data-expect="deferred"></video>
+	<p>End of page</p>
+</body>
+
+</html>

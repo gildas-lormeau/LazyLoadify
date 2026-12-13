@@ -173,6 +173,7 @@ async function connect(url) {
 
 // serialised into the page, so it stands alone: no imports, no closure over anything here
 function scrollThroughPage(loadTimeout) {
+	const HAVE_CURRENT_DATA = 2;
 	return (async () => {
 		const step = Math.max(100, Math.floor(innerHeight / 2));
 		for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
@@ -215,9 +216,12 @@ function scrollThroughPage(loadTimeout) {
 			}
 		}
 
+		// a media element that never gets its data is one the extension broke: preload="auto" in the
+		// fixtures makes every one of them load without being played
 		function allLoaded(doc = document) {
 			return doc.readyState == "complete" &&
 				Array.from(doc.images).every(image => image.complete) &&
+				Array.from(doc.querySelectorAll("video, audio")).every(media => media.readyState >= HAVE_CURRENT_DATA) &&
 				Array.from(doc.querySelectorAll("iframe")).every(frame => {
 					const frameDocument = frameDocumentIfLoaded(frame);
 					return frameDocument && allLoaded(frameDocument);

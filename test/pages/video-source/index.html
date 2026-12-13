@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Video source</title>
+	<meta name="known-issue" content="a video with source children is fetched before the content script sees it">
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		A video below the fold with <source> children, the usual way to offer several formats.
+		Firefox chooses the source and starts the download as soon as the parser has inserted it,
+		before the content script sees the element. The placeholder then replaces a source that has
+		already been chosen, which changes nothing: the video is not deferred, and it plays normally.
+
+		Calling load() after restoring the source, which looks like the missing step, would restart
+		the running download and fetch the video twice. A video with a src attribute is deferred: see
+		slow-parser.
+	-->
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<div class="spacer"></div>
+	<video width="160" height="120" preload="auto" muted data-resource="../assets/clip.webm?source" data-expect="deferred">
+		<source src="../assets/clip.webm?unsupported" type="video/x-unsupported">
+		<source src="../assets/clip.webm?source" type="video/webm">
+	</video>
+	<p>End of page</p>
+</body>
+
+</html>

@@ -16,7 +16,8 @@ const CONTENT_TYPES = {
 	".html": "text/html",
 	".css": "text/css; charset=utf-8",
 	".js": "text/javascript; charset=utf-8",
-	".svg": "image/svg+xml"
+	".svg": "image/svg+xml",
+	".webm": "video/webm"
 };
 
 const IGNORED_MISS_PATTERNS = [/^\/favicon\.ico$/];
