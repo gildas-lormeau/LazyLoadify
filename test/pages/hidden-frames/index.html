@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Hidden frames</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		Frames a page keeps out of sight: captchas (issue #1, hCaptcha on a login page), payment and
+		messaging frames, ad slots that are filled before they are shown. Each one tells the page it
+		is ready, and the page writes it down, as a captcha script would before showing its box.
+
+		A lazy frame loads when it comes close to the viewport. One that is not rendered (display:
+		none), has no size, or sits far off-screen never does, so it never says it is ready, and the
+		box it serves never appears. On mirror.co.uk, ad slots in view stayed empty with the
+		extension, in both passes. This fixture holds the frames that can never come into view; each
+		line reads "waiting" until its frame has loaded, so a frame that never loads changes the
+		pixels, and the harness also waits for every frame.
+
+		Three are created by a script, as captcha and ad scripts do, and one is written in the HTML.
+	-->
+	<style>
+		.none {
+			display: none;
+		}
+
+		.empty {
+			width: 0;
+			height: 0;
+			border: 0;
+		}
+
+		.away {
+			position: absolute;
+			left: -10000px;
+			top: 0;
+		}
+	</style>
+	<script>
+		addEventListener("message", event => {
+			const [state, name] = String(event.data).split(" ");
+			const line = document.getElementById(name);
+			if (line && state == "ready") {
+				line.textContent = name + ": ready";
+			}
+		});
+		addEventListener("DOMContentLoaded", () => {
+			for (const name of ["script-none", "script-empty", "script-away"]) {
+				const frame = document.createElement("iframe");
+				frame.className = name.replace("script-", "");
+				frame.src = "frame.html?" + name;
+				frame.dataset.resource = "frame.html?" + name;
+				frame.dataset.expect = "eager";
+				document.body.append(frame);
+			}
+		});
+	</script>
+</head>
+
+<body>
+	<p id="script-none">script-none: waiting</p>
+	<p id="script-empty">script-empty: waiting</p>
+	<p id="script-away">script-away: waiting</p>
+	<p id="html-none">html-none: waiting</p>
+	<iframe class="none" src="frame.html?html-none" data-resource="frame.html?html-none" data-expect="eager"></iframe>
+	<div class="spacer"></div>
+	<p>End of page</p>
+</body>
+
+</html>

@@ -1,4 +1,4 @@
-/* global Element, Node, Document, HTMLImageElement, HTMLIFrameElement, queueMicrotask */
+/* global Element, Node, Document, HTMLImageElement, queueMicrotask */
 
 (() => {
 	"use strict";
@@ -13,7 +13,6 @@
 	const LAZY_LOADING_VALUE = "lazy";
 	const MARKED_LAZY_LOADING_VALUE = "LAZY";
 	const IMAGE_SOURCE_ATTRIBUTES = new Set(["src", "srcset"]);
-	const FRAME_SOURCE_ATTRIBUTES = new Set(["src"]);
 	const CHARACTER_CODES_CHUNK_LENGTH = 8192;
 
 	const setAttribute = Element.prototype.setAttribute;
@@ -25,11 +24,9 @@
 
 	hookSetter(HTMLImageElement.prototype, "src", markLazy);
 	hookSetter(HTMLImageElement.prototype, "srcset", markLazy);
-	hookSetter(HTMLIFrameElement.prototype, "src", markLazy);
 	hookMethod(Element.prototype, "setAttribute", function (name) {
 		const attributeName = String(name).toLowerCase();
-		if ((this instanceof HTMLImageElement && IMAGE_SOURCE_ATTRIBUTES.has(attributeName)) ||
-			(this instanceof HTMLIFrameElement && FRAME_SOURCE_ATTRIBUTES.has(attributeName))) {
+		if (this instanceof HTMLImageElement && IMAGE_SOURCE_ATTRIBUTES.has(attributeName)) {
 			markLazy(this);
 		}
 	});
@@ -47,7 +44,7 @@
 			return;
 		}
 		setAttribute.call(element, LOADING_ATTRIBUTE_NAME, MARKED_LAZY_LOADING_VALUE);
-		if (element instanceof HTMLImageElement && !markedImages.has(element)) {
+		if (!markedImages.has(element)) {
 			markedImages.add(element);
 			queueMicrotask(() => {
 				markedImages.delete(element);

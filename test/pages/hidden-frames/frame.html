@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Hidden frame</title>
+	<script>
+		parent.postMessage("ready " + location.search.slice(1), "*");
+	</script>
+</head>
+
+<body>
+	<p>Hidden frame</p>
+</body>
+
+</html>

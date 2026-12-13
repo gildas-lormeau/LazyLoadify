@@ -13,7 +13,11 @@
 		before the element is even in the document, so a placeholder could only cut the download short
 		and the image was fetched again when scrolled into view (a fresh browser was sometimes slow
 		enough for the content script to win, so a single capture could pass). The hooks in the page's
-		own world set loading=lazy in the setter itself, before the native one runs.
+		own world set loading=LAZY in the setter itself, before the native one runs.
+
+		The frame is not deferred, on purpose: captcha, payment and ad scripts talk to the frames they
+		create, often hidden ones, and a frame that has not loaded breaks that exchange (see
+		hidden-frames). It must load at once, and once.
 	-->
 	<script>
 		addEventListener("DOMContentLoaded", () => {
@@ -38,7 +42,7 @@
 			const frame = document.createElement("iframe");
 			frame.src = "../below-the-fold/frame.html";
 			frame.dataset.resource = "../below-the-fold/frame.html";
-			frame.dataset.expect = "deferred";
+			frame.dataset.expect = "eager";
 			container.append(frame);
 		});
 

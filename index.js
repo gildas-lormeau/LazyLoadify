@@ -1,4 +1,4 @@
-/* global document, addEventListener, MutationObserver, IntersectionObserver, innerHeight, innerWidth, setTimeout, clearTimeout */
+/* global document, addEventListener, MutationObserver, IntersectionObserver, innerHeight, innerWidth, scrollX, scrollY, setTimeout, clearTimeout */
 
 "use strict";
 
@@ -11,14 +11,15 @@ const VIDEO_TAG_NAME = "VIDEO";
 const AUDIO_TAG_NAME = "AUDIO";
 const SOURCE_TAG_NAME = "SOURCE";
 const IFRAME_TAG_NAME = "IFRAME";
-const FRAME_TAG_NAME = "FRAME";
 const EMBED_TAG_NAME = "EMBED";
-const TAG_NAMES_WITH_SRC_ATTRIBUTE = new Set([IMG_TAG_NAME, VIDEO_TAG_NAME, AUDIO_TAG_NAME, SOURCE_TAG_NAME, IFRAME_TAG_NAME, FRAME_TAG_NAME, EMBED_TAG_NAME]);
+const TAG_NAMES_WITH_SRC_ATTRIBUTE = new Set([IMG_TAG_NAME, VIDEO_TAG_NAME, AUDIO_TAG_NAME, SOURCE_TAG_NAME, EMBED_TAG_NAME]);
 const TAG_NAMES_WITH_SRCSET_ATTRIBUTE = new Set([IMG_TAG_NAME, SOURCE_TAG_NAME]);
 const TAG_NAMES_WITH_POSTER_ATTRIBUTE = new Set([VIDEO_TAG_NAME]);
 const OBSERVED_TAGS_SELECTOR = Array.from(TAG_NAMES_WITH_SRC_ATTRIBUTE).join(",");
 const UNSENT_READY_STATE = 0;
 const DOM_CONTENT_LOADED_EVENT = "DOMContentLoaded";
+const LOAD_EVENT = "load";
+const MARKED_LAZY_LOADING_VALUE = "LAZY";
 const LOADING_READY_STATE = "loading";
 const EMPTY_DEFAULT_DATA_URI = "data:,";
 const EMPTY_IMAGE_DATA_URI = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
@@ -28,8 +29,6 @@ const EMPTY_DATA_URI = new Map([
 	[AUDIO_TAG_NAME, EMPTY_DEFAULT_DATA_URI],
 	[SOURCE_TAG_NAME, EMPTY_IMAGE_DATA_URI],
 	[IMG_TAG_NAME, EMPTY_IMAGE_DATA_URI],
-	[IFRAME_TAG_NAME, EMPTY_TEXT_DATA_URI],
-	[FRAME_TAG_NAME, EMPTY_TEXT_DATA_URI],
 	[EMBED_TAG_NAME, EMPTY_TEXT_DATA_URI]
 ]);
 const MUTATION_OBSERVER_OPTIONS = { childList: true, subtree: true };
@@ -37,6 +36,7 @@ const MINIMUM_INTERSECTION_RATIO = 0;
 const MUTATION_OBSERVER_TIMEOUT = 2500;
 
 observeDocumentMutations();
+addEventListener(LOAD_EVENT, loadUndisplayedLazyFrames);
 
 function observeDocumentMutations() {
 	const disconnectObserverTimeout = {};
@@ -88,10 +88,27 @@ function matchObservedNode(node) {
 
 function nodeIsHidden(node) {
 	const boundingClientRect = node.getBoundingClientRect();
-	return boundingClientRect.bottom < 0 ||
+	return nodeIsReachable(boundingClientRect) && (boundingClientRect.bottom < 0 ||
 		boundingClientRect.top > innerHeight ||
 		boundingClientRect.right < 0 ||
-		boundingClientRect.left > innerWidth;
+		boundingClientRect.left > innerWidth);
+}
+
+function nodeIsReachable(boundingClientRect) {
+	return boundingClientRect.bottom + scrollY >= 0 && boundingClientRect.right + scrollX >= 0;
+}
+
+function loadUndisplayedLazyFrames() {
+	document.querySelectorAll(IFRAME_TAG_NAME).forEach(frame => {
+		if (frame.getAttribute(LOADING_ATTRIBUTE_NAME) == MARKED_LAZY_LOADING_VALUE && nodeIsUndisplayed(frame)) {
+			frame.removeAttribute(LOADING_ATTRIBUTE_NAME);
+		}
+	});
+}
+
+function nodeIsUndisplayed(node) {
+	const boundingClientRect = node.getBoundingClientRect();
+	return !node.getClientRects().length || !boundingClientRect.width || !boundingClientRect.height || !nodeIsReachable(boundingClientRect);
 }
 
 function observeNodeIntersection(node) {
