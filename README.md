@@ -1,17 +1,39 @@
 # LazyLoadify
 
-LazyLoadify is useful when you are surfing the web and want to save bandwidth. It will force the browser to lazily load image, frame, video and audio resources. These resources will only be loaded if they are displayed.
+LazyLoadify is a Firefox extension that saves bandwidth. It makes the browser load images and frames only when they are about to be displayed. Video and audio below the fold wait as well.
 
-# Install
+# Is it useful?
 
- - Firefox: https://addons.mozilla.org/firefox/addon/lazyloadify/
+Most large sites already lazy-load their images. On news sites, shops or Wikipedia, LazyLoadify changes almost nothing.
+
+Many other pages load everything at once. It is often the case of blogs, personal sites, project pages, forums and galleries. On the pages linked from the first three pages of Hacker News, 39 of the 68 pages with images did not lazy-load any of them. On 78 of these pages, LazyLoadify cut the images loaded before the first scroll from 110 MB to 77 MB. Ten pages saved 1 MB or more, such as a GitHub project page that went from 11.7 MB to 1.9 MB. Most pages saved little, because they had few images.
 
 # How it works
 
- - `rewriter.js` and `background.js` add `loading=LAZY` to the `<img>` and `<iframe>` tags of every page and frame as it is downloaded, so the browser lazy-loads them natively and never fetches them early (Firefox only: it relies on `webRequest.filterResponseData`). Tags that already have a `loading` attribute are left alone. The capitals are on purpose: the browser treats `LAZY` as `lazy`, but scripts that select `img[loading="lazy"]` to load their own images do not take the extension's images for theirs.
- - `hooks.js` runs in the page's own world, before the page's scripts, and handles the images scripts create: it sets `loading=LAZY` in the `src`/`srcset` setters and `setAttribute`, before the native ones run, and passes what `document.write` writes through the same rewriter. An image still outside the document once the script has run (a preload, an image decoded before insertion) is made eager again, and so is any lazy image a script calls `decode()` on, since Firefox rejects `decode()` on a lazy image. Frames created by scripts are not made lazy: captcha, payment and ad scripts talk to their frames, often hidden ones.
- - `index.js`, a content script, handles the rest, such as video and audio: it replaces the `http(s)` source of hidden elements with a placeholder and restores it when they are displayed. It skips elements that have a `loading` attribute, frames that are not displayed or have no size, and elements out of reach of scrolling. Once the page has loaded, it makes eager again the frames the rewriter made lazy that are not displayed, since those would never load.
+LazyLoadify uses three mechanisms.
+
+ - The pages are rewritten while they are downloaded. Every `<img>` and `<iframe>` tag without a `loading` attribute gets `loading=LAZY`. The browser then defers them like any natively lazy element. This part relies on `webRequest.filterResponseData`, which only Firefox provides.
+ - A script runs in each page before the page's own scripts. It makes lazy the images that scripts create, and the markup that `document.write` writes.
+ - A content script handles the rest, such as video and audio. It replaces their source with a placeholder until they are displayed.
+
+LazyLoadify tries not to break pages.
+
+ - Tags that already have a `loading` attribute are left alone.
+ - The attribute is written in capitals. The browser treats `LAZY` like `lazy`. However, scripts looking for `img[loading="lazy"]` to load their own images do not take the extension's images for theirs.
+ - Images that a script loads without displaying them, such as preloads, are loaded at once.
+ - Frames created by scripts are not deferred. Captcha, payment and ad scripts often talk to such frames, sometimes hidden ones.
+ - Hidden frames written in the HTML are loaded once the page has loaded. They would never be displayed, so they would never load otherwise.
+
+# Limitations
+
+ - LazyLoadify works only in Firefox. The script that runs in pages needs Firefox 128 or later. Older versions only get the rewriting and the content script.
+ - A video with `<source>` children starts loading before LazyLoadify can act, so it is not deferred.
+ - Images inserted with `innerHTML` are handled by the content script only. It cannot always stop their download in time.
+
+# Install
+
+LazyLoadify is not published on addons.mozilla.org at the moment. To try it, run `sh build-extension.sh`, open `about:debugging#/runtime/this-firefox` in Firefox, click "Load Temporary Add-on…" and select the zip file.
 
 # Development
 
-See [test/README.md](test/README.md). `npm test` runs the unit tests of the rewriter and the fidelity tests in Firefox; `./build-extension.sh` builds the zip.
+See [test/README.md](test/README.md). `npm test` runs the unit tests of the rewriter and the fidelity tests in Firefox. `npm run lint` checks the code.
