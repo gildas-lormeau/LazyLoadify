@@ -19,6 +19,7 @@ const TAG_NAMES_WITH_POSTER_ATTRIBUTE = new Set([VIDEO_TAG_NAME]);
 const OBSERVED_TAGS_SELECTOR = Array.from(TAG_NAMES_WITH_SRC_ATTRIBUTE).join(",");
 const UNSENT_READY_STATE = 0;
 const DOM_CONTENT_LOADED_EVENT = "DOMContentLoaded";
+const LOADING_READY_STATE = "loading";
 const EMPTY_DEFAULT_DATA_URI = "data:,";
 const EMPTY_IMAGE_DATA_URI = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
 const EMPTY_TEXT_DATA_URI = "data:text/plain,";
@@ -44,7 +45,9 @@ function observeDocumentMutations() {
 	addEventListener(DOM_CONTENT_LOADED_EVENT, callDeferDisconnectObserver);
 
 	function callDeferDisconnectObserver() {
-		deferDisconnectObserver(mutationObserver, disconnectObserverTimeout);
+		if (document.readyState != LOADING_READY_STATE) {
+			deferDisconnectObserver(mutationObserver, disconnectObserverTimeout);
+		}
 	}
 }
 
@@ -87,8 +90,8 @@ function nodeIsHidden(node) {
 	const boundingClientRect = node.getBoundingClientRect();
 	return boundingClientRect.bottom < 0 ||
 		boundingClientRect.top > innerHeight ||
-		boundingClientRect.left < 0 ||
-		boundingClientRect.right > innerWidth;
+		boundingClientRect.right < 0 ||
+		boundingClientRect.left > innerWidth;
 }
 
 function observeNodeIntersection(node) {
