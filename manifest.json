@@ -16,7 +16,26 @@
 			]
 		}
 	],
-	"permissions": [],
+	"background": {
+		"scripts": [
+			"rewriter.js",
+			"background.js"
+		]
+	},
+	"permissions": [
+		"webRequest",
+		"webRequestBlocking",
+		"<all_urls>"
+	],
+	"browser_specific_settings": {
+		"gecko": {
+			"data_collection_permissions": {
+				"required": [
+					"none"
+				]
+			}
+		}
+	},
 	"incognito": "spanning",
 	"manifest_version": 2
 }
