@@ -12,9 +12,9 @@ Many other pages load everything at once. It is often the case of blogs, persona
 
 LazyLoadify uses three mechanisms.
 
- - The pages are rewritten while they are downloaded. Every `<img>` and `<iframe>` tag without a `loading` attribute gets `loading=LAZY`. The browser then defers them like any natively lazy element. This part relies on `webRequest.filterResponseData`, which only Firefox provides.
+ - The pages are rewritten while they are downloaded. Every `<img>` and `<iframe>` tag without a `loading` attribute gets `loading=LAZY`. The browser then defers them like any natively lazy element. Every `<video>` and `<audio>` tag without `preload` or `autoplay` gets `preload=NONE`, so the browser downloads nothing until the element is displayed. This part relies on `webRequest.filterResponseData`, which only Firefox provides.
  - A script runs in each page before the page's own scripts. It makes lazy the images that scripts create, and the markup that `document.write` writes.
- - A content script handles the rest, such as video and audio. It replaces their source with a placeholder until they are displayed.
+ - A content script removes `preload=NONE` when the video or audio is displayed. It also handles what the rewriting cannot see, such as media created by scripts: it replaces their source with a placeholder until they are displayed.
 
 LazyLoadify tries not to break pages.
 
@@ -27,7 +27,6 @@ LazyLoadify tries not to break pages.
 # Limitations
 
  - LazyLoadify works only in Firefox. The script that runs in pages needs Firefox 128 or later. Older versions only get the rewriting and the content script.
- - A video with `<source>` children starts loading before LazyLoadify can act, so it is not deferred.
  - Images inserted with `innerHTML` are handled by the content script only. It cannot always stop their download in time.
 
 # Install

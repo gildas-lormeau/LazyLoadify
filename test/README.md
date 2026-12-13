@@ -56,6 +56,8 @@ fixture, watch it fail. Each of these was done when the suite was written:
 | `decode()` is not hooked | `image-preload` (a decoded image is rejected) |
 | `document.write` rewritten with a regular expression | `document-write` (pixels: a script string changed) |
 | the content script starts its countdown while the page is parsed | `slow-parser` |
+| the content script never removes `preload=NONE` | `video-source` (the videos never load) |
+| the code of a4af814 (no `preload=NONE`) | `video-source` (fetched before scrolling) |
 | the code of aca3970 (lowercase `loading=lazy`, lazy script-created frames, every source replaced) | `native-lazy-snippet` (a request for `undefined`), `hidden-frames` (frames never loaded), `blob-image` (pixels: a broken image) |
 
 `eager-attribute` passed against the broken content script at first: the image was complete before
@@ -75,7 +77,7 @@ late, which is the case the fix is about.
 | `document-write/` | Images written by `document.write`, which the content script used to race; the hooks rewrite what is written. Also a script string and non-ASCII text, displayed. |
 | `image-preload/` | Images a script loads outside the document (`new Image()`, never inserted, decoded before insertion) must still load, and `decode()` must work on an image the rewriter made lazy. Each displays its size once loaded. |
 | `slow-parser/` | Videos on both sides of a 3.5 s parser pause: the content script used to stop observing 2.5 s after the last element it handled, mid-parse. |
-| `video-source/` | Known issue: a video with `<source>` children is fetched before the content script sees it, so it is never deferred (it plays normally). |
+| `video-source/` | Videos below the fold, with `<source>` children or a `src`. The rewriter writes `preload=NONE` and the content script removes it when they are displayed; a placeholder could not stop a source already chosen. |
 | `native-lazy-snippet/` | The widely copied `img[loading="lazy"]` fallback script, which sets `src` from `data-src`; the extension's own mark must not match it (asahi.com lost its icons). |
 | `hidden-frames/` | Frames kept out of sight (`display:none`, no size, far off-screen), created by a script or written in the HTML; each must load and say it is ready (issue #1, empty ad slots on mirror.co.uk). |
 | `blob-image/` | A `blob:` image added with `innerHTML` and released once loaded; replacing it with a placeholder broke it for good. |
