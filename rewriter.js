@@ -3,9 +3,10 @@ globalThis.createTagRewriter = (() => {
 
 	const LT = 0x3c, GT = 0x3e, SLASH = 0x2f, BANG = 0x21, QMARK = 0x3f, DASH = 0x2d;
 	const DQUOTE = 0x22, SQUOTE = 0x27, EQUALS = 0x3d;
-	const LAZY_TAGS = new Set(["img", "iframe"]);
+	const LAZY_LOADING = { units: toUnits(" loading=LAZY"), unlessAttributes: ["loading"] };
+	const NO_PRELOAD = { units: toUnits(" preload=NONE"), unlessAttributes: ["preload", "autoplay"] };
+	const MARKS = new Map([["img", LAZY_LOADING], ["iframe", LAZY_LOADING], ["video", NO_PRELOAD], ["audio", NO_PRELOAD]]);
 	const RAW_TEXT_TAGS = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "noembed", "noframes", "iframe", "plaintext"]);
-	const INSERTED_UNITS = Array.from(" loading=LAZY", character => character.charCodeAt(0));
 	const MAX_TAG_LENGTH = 64 * 1024;
 
 	return createTagRewriter;
@@ -111,8 +112,10 @@ globalThis.createTagRewriter = (() => {
 			const name = /^<([a-zA-Z][^\s/>]*)/.exec(text)[1];
 			const lowerName = name.toLowerCase();
 			const nameEnd = name.length + 1;
-			if (LAZY_TAGS.has(lowerName) && !attributeNames(text, nameEnd).has("loading")) {
-				out.push(UnitArray.from(tag.slice(0, nameEnd)), UnitArray.from(INSERTED_UNITS), UnitArray.from(tag.slice(nameEnd)));
+			const mark = MARKS.get(lowerName);
+			const names = mark && attributeNames(text, nameEnd);
+			if (mark && !mark.unlessAttributes.some(name => names.has(name))) {
+				out.push(UnitArray.from(tag.slice(0, nameEnd)), UnitArray.from(mark.units), UnitArray.from(tag.slice(nameEnd)));
 			} else {
 				out.push(UnitArray.from(tag));
 			}
@@ -138,6 +141,10 @@ globalThis.createTagRewriter = (() => {
 			for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
 			return result;
 		}
+	}
+
+	function toUnits(text) {
+		return Array.from(text, character => character.charCodeAt(0));
 	}
 
 	function attributeNames(text, from) {

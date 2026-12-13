@@ -4,27 +4,30 @@
 <head>
 	<meta charset="utf-8">
 	<title>Video source</title>
-	<meta name="known-issue" content="a video with source children is fetched before the content script sees it">
 	<link rel="stylesheet" href="../assets/style.css">
 	<!--
-		A video below the fold with <source> children, the usual way to offer several formats.
-		Firefox chooses the source and starts the download as soon as the parser has inserted it,
-		before the content script sees the element. The placeholder then replaces a source that has
-		already been chosen, which changes nothing: the video is not deferred, and it plays normally.
+		Videos below the fold: one with <source> children, the usual way to offer several formats,
+		and one with a src attribute. Firefox chooses the source and starts the download as soon as the
+		parser has inserted the element, before the content script sees it: the placeholder used to
+		replace a source already chosen, which changed nothing, and the video with <source> children
+		was never deferred.
 
-		Calling load() after restoring the source, which looks like the missing step, would restart
-		the running download and fetch the video twice. A video with a src attribute is deferred: see
-		slow-parser.
+		The rewriter now writes preload=NONE on video and audio tags without preload or autoplay: the
+		browser fetches nothing, not even the metadata, until the content script removes the attribute
+		when the video is displayed. Measured in Firefox 161 before building it: a video held back that
+		way made no request at all, and removing the attribute loaded it (readyState 4), with <source>
+		children or a src attribute alike.
 	-->
 </head>
 
 <body>
 	<p>Visible at load</p>
 	<div class="spacer"></div>
-	<video width="160" height="120" preload="auto" muted data-resource="../assets/clip.webm?source" data-expect="deferred">
+	<video width="160" height="120" muted data-resource="../assets/clip.webm?source" data-expect="deferred">
 		<source src="../assets/clip.webm?unsupported" type="video/x-unsupported">
 		<source src="../assets/clip.webm?source" type="video/webm">
 	</video>
+	<video width="160" height="120" muted src="../assets/clip.webm?src" data-resource="../assets/clip.webm?src" data-expect="deferred"></video>
 	<p>End of page</p>
 </body>
 

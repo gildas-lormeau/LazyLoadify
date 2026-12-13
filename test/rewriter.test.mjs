@@ -8,6 +8,10 @@
 // icon the rewriter had made lazy into src="undefined". LAZY also tells the extension's own marks
 // from the page's.
 //
+// Video and audio get preload=NONE instead, unless they have a preload or autoplay attribute: the
+// browser then fetches nothing until the content script removes it, when the element is displayed.
+// In capitals for the same reasons as LAZY.
+//
 // It reads units and never decodes them: bytes of a response (Uint8Array), where any encoding in which
 // "<" and ASCII letters are only ever themselves (UTF-8, windows-125x, Shift_JIS, GBK, EUC-*) passes
 // through untouched, or UTF-16 code units of a string written by document.write (Uint16Array), where a
@@ -68,7 +72,11 @@ const CASES = [
 	["skips end tags", "</img src=a><img src=b>", "</img src=a><img loading=LAZY src=b>"],
 	["skips attribute values", "<p title='<img src=a>'>", "<p title='<img src=a>'>"],
 	["flushes a truncated tag unchanged", "<img src=a", "<img src=a"],
-	["keeps non-ASCII text", "é<img src=a>ü", "é<img loading=LAZY src=a>ü"]
+	["keeps non-ASCII text", "é<img src=a>ü", "é<img loading=LAZY src=a>ü"],
+	["holds media back", "<video src=a></video><AUDIO controls src=b></AUDIO>", "<video preload=NONE src=a></video><AUDIO preload=NONE controls src=b></AUDIO>"],
+	["holds back a video with sources", "<video><source src=a></video>", "<video preload=NONE><source src=a></video>"],
+	["keeps the page's own preload", "<video preload=auto src=a>", "<video preload=auto src=a>"],
+	["keeps autoplay media", "<video muted autoplay src=a>", "<video muted autoplay src=a>"]
 ];
 
 for (const [name, input, expected] of CASES) {

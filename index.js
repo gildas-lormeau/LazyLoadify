@@ -6,6 +6,7 @@ const SRC_ATTRIBUTE_NAME = "src";
 const SRCSET_ATTRIBUTE_NAME = "srcset";
 const POSTER_ATTRIBUTE_NAME = "poster";
 const LOADING_ATTRIBUTE_NAME = "loading";
+const PRELOAD_ATTRIBUTE_NAME = "preload";
 const IMG_TAG_NAME = "IMG";
 const VIDEO_TAG_NAME = "VIDEO";
 const AUDIO_TAG_NAME = "AUDIO";
@@ -15,12 +16,14 @@ const EMBED_TAG_NAME = "EMBED";
 const TAG_NAMES_WITH_SRC_ATTRIBUTE = new Set([IMG_TAG_NAME, VIDEO_TAG_NAME, AUDIO_TAG_NAME, SOURCE_TAG_NAME, EMBED_TAG_NAME]);
 const TAG_NAMES_WITH_SRCSET_ATTRIBUTE = new Set([IMG_TAG_NAME, SOURCE_TAG_NAME]);
 const TAG_NAMES_WITH_POSTER_ATTRIBUTE = new Set([VIDEO_TAG_NAME]);
+const MEDIA_TAG_NAMES = new Set([VIDEO_TAG_NAME, AUDIO_TAG_NAME]);
 const OBSERVED_TAGS_SELECTOR = Array.from(TAG_NAMES_WITH_SRC_ATTRIBUTE).join(",");
 const UNSENT_READY_STATE = 0;
 const HTTP_URL_TEST_REGEXP = /^https?:\/\//;
 const DOM_CONTENT_LOADED_EVENT = "DOMContentLoaded";
 const LOAD_EVENT = "load";
 const MARKED_LAZY_LOADING_VALUE = "LAZY";
+const MARKED_NO_PRELOAD_VALUE = "NONE";
 const LOADING_READY_STATE = "loading";
 const EMPTY_DEFAULT_DATA_URI = "data:,";
 const EMPTY_IMAGE_DATA_URI = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
@@ -60,15 +63,18 @@ function deferDisconnectObserver(mutationObserver, disconnectObserverTimeout) {
 }
 
 function mutationObserverCallback(mutationsList, onProgressCallback) {
-	const observedNodes = getObservedNodes(mutationsList);
-	if (observedNodes.length) {
-		observedNodes.forEach(observeNodeIntersection);
-		onProgressCallback(observedNodes);
+	const addedNodes = getAddedNodes(mutationsList);
+	const heldBackMedia = addedNodes.filter(mediaIsHeldBack);
+	const observedNodes = addedNodes.filter(matchObservedNode);
+	heldBackMedia.forEach(releaseMediaWhenDisplayed);
+	observedNodes.forEach(observeNodeIntersection);
+	if (heldBackMedia.length || observedNodes.length) {
+		onProgressCallback();
 	}
 }
 
-function getObservedNodes(mutationsList) {
-	const observedNodes = [];
+function getAddedNodes(mutationsList) {
+	const addedNodes = [];
 	mutationsList.forEach(mutationRecord => {
 		const newNodes = new Set(mutationRecord.addedNodes);
 		newNodes.forEach(node => {
@@ -76,15 +82,34 @@ function getObservedNodes(mutationsList) {
 				node.querySelectorAll(OBSERVED_TAGS_SELECTOR).forEach(node => newNodes.add(node));
 			}
 		});
-		observedNodes.splice(0, 0, ...Array.from(newNodes).filter(matchObservedNode));
+		addedNodes.splice(0, 0, ...Array.from(newNodes).filter(node => TAG_NAMES_WITH_SRC_ATTRIBUTE.has(node.tagName)));
 	});
-	return observedNodes;
+	return addedNodes;
 }
 
 function matchObservedNode(node) {
-	return TAG_NAMES_WITH_SRC_ATTRIBUTE.has(node.tagName) &&
-		!node.hasAttribute(LOADING_ATTRIBUTE_NAME) &&
+	return !node.hasAttribute(LOADING_ATTRIBUTE_NAME) &&
+		!mediaIsHeldBack(node) &&
+		!(node.tagName == SOURCE_TAG_NAME && mediaIsHeldBack(node.parentElement)) &&
 		nodeIsHidden(node);
+}
+
+function mediaIsHeldBack(node) {
+	return Boolean(node) && MEDIA_TAG_NAMES.has(node.tagName) && node.getAttribute(PRELOAD_ATTRIBUTE_NAME) == MARKED_NO_PRELOAD_VALUE;
+}
+
+function releaseMediaWhenDisplayed(node) {
+	const poster = nodeIsHidden(node) ? resetSource(node, POSTER_ATTRIBUTE_NAME) : undefined;
+	const intersectionObserver = new IntersectionObserver((entries, observer) => {
+		if (entries.some(entry => entry.isIntersecting)) {
+			setSource(node, POSTER_ATTRIBUTE_NAME, poster);
+			if (node.getAttribute(PRELOAD_ATTRIBUTE_NAME) == MARKED_NO_PRELOAD_VALUE) {
+				node.removeAttribute(PRELOAD_ATTRIBUTE_NAME);
+			}
+			observer.disconnect();
+		}
+	});
+	intersectionObserver.observe(node);
 }
 
 function nodeIsHidden(node) {
