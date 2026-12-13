@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Native lazy snippet</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		A widely copied fallback for native lazy loading: the page writes its own lazy images with the
+		address in data-src and loading="lazy", and a script gives each img[loading="lazy"] its src from
+		data-src when the browser supports the attribute. It takes every such image for its own. The
+		rewriter used to add loading=lazy to the page's other images, here two icons: the script set
+		their src to "undefined", and they showed their alt text instead. Seen on asahi.com, where the
+		paid-article padlock and the video camera icons disappeared (26 to 91 images per load).
+
+		The rewriter now writes loading=LAZY: the same for the browser, but not matched by the
+		selector. The page's own lazy image carries no expectation: it is deferred by the page itself.
+	-->
+</head>
+
+<body>
+	<p>Visible at load <img src="../assets/box.svg?icon-top" width="40" height="30" alt="ICON MISSING" data-resource="../assets/box.svg?icon-top" data-expect="eager"></p>
+	<div class="spacer"></div>
+	<p>Below the fold <img src="../assets/box.svg?icon-below" width="40" height="30" alt="ICON MISSING" data-resource="../assets/box.svg?icon-below" data-expect="deferred"></p>
+	<img data-src="../assets/box.svg?own" loading="lazy" width="200" height="150" alt="">
+	<p>End of page</p>
+	<script>
+		if ("loading" in HTMLImageElement.prototype) {
+			var images = document.querySelectorAll('img[loading="lazy"]');
+			images.forEach(function (image) {
+				image.src = image.dataset.src;
+			});
+		}
+	</script>
+</body>
+
+</html>

@@ -11,6 +11,7 @@
 
 	const LOADING_ATTRIBUTE_NAME = "loading";
 	const LAZY_LOADING_VALUE = "lazy";
+	const MARKED_LAZY_LOADING_VALUE = "LAZY";
 	const IMAGE_SOURCE_ATTRIBUTES = new Set(["src", "srcset"]);
 	const FRAME_SOURCE_ATTRIBUTES = new Set(["src"]);
 	const CHARACTER_CODES_CHUNK_LENGTH = 8192;
@@ -45,12 +46,12 @@
 		if (hasAttribute.call(element, LOADING_ATTRIBUTE_NAME)) {
 			return;
 		}
-		setAttribute.call(element, LOADING_ATTRIBUTE_NAME, LAZY_LOADING_VALUE);
+		setAttribute.call(element, LOADING_ATTRIBUTE_NAME, MARKED_LAZY_LOADING_VALUE);
 		if (element instanceof HTMLImageElement && !markedImages.has(element)) {
 			markedImages.add(element);
 			queueMicrotask(() => {
 				markedImages.delete(element);
-				if (!isConnected.call(element) && getAttribute.call(element, LOADING_ATTRIBUTE_NAME) == LAZY_LOADING_VALUE) {
+				if (!isConnected.call(element) && getAttribute.call(element, LOADING_ATTRIBUTE_NAME) == MARKED_LAZY_LOADING_VALUE) {
 					removeAttribute.call(element, LOADING_ATTRIBUTE_NAME);
 				}
 			});

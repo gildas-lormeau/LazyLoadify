@@ -5,7 +5,7 @@ globalThis.createTagRewriter = (() => {
 	const DQUOTE = 0x22, SQUOTE = 0x27, EQUALS = 0x3d;
 	const LAZY_TAGS = new Set(["img", "iframe"]);
 	const RAW_TEXT_TAGS = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "noembed", "noframes", "iframe", "plaintext"]);
-	const INSERTED_UNITS = Array.from(" loading=lazy", character => character.charCodeAt(0));
+	const INSERTED_UNITS = Array.from(" loading=LAZY", character => character.charCodeAt(0));
 	const MAX_TAG_LENGTH = 64 * 1024;
 
 	return createTagRewriter;
