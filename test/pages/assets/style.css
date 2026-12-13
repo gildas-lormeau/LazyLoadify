@@ -1,0 +1,23 @@
+body {
+	margin: 0;
+	padding: 20px;
+	font: 18px/1.4 monospace;
+	background: #fff;
+}
+
+.spacer {
+	height: 2500px;
+	border-left: 4px dashed #ccc;
+}
+
+img,
+iframe {
+	display: block;
+	margin: 20px 0;
+}
+
+iframe {
+	width: 400px;
+	height: 220px;
+	border: 2px solid #333;
+}

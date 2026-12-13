@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="windows-1252">
+	<title>Legacy encodings</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		The rewriter works on bytes and never decodes them, so a page in any encoding where "<" and
+		ASCII letters are only ever themselves passes through untouched. This page is windows-1252,
+		with accented letters and a dash right against the tags; its frame is Shift_JIS, where the
+		second byte of a character can be an ASCII byte (0x5C here, in three of them) but never "<".
+		Both texts are displayed: a byte inserted in the wrong place turns them into garbage.
+	-->
+</head>
+
+<body>
+	<p>« Café crème, naïve — déjà vu »</p>
+	<p>é<img src="../assets/box.svg?top" data-resource="../assets/box.svg?top" data-expect="eager" width="200" height="150">è</p>
+	<iframe src="shift_jis.html" data-resource="shift_jis.html" data-expect="eager"></iframe>
+	<div class="spacer"></div>
+	<p>— après —<img src="../assets/box.svg?after" data-resource="../assets/box.svg?after" data-expect="deferred" width="200" height="150" alt="é"></p>
+	<p>End of page</p>
+</body>
+
+</html>

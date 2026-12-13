@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Image preload</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		Images a script loads without putting them in the document, or before: a preload with
+		new Image(), an image created and never inserted, an image decoded before it is inserted
+		below the fold. The hooks make an image lazy when its src is set; a lazy image outside the
+		document is never loaded, and a script waiting for it waits for ever. So the hooks take the
+		attribute off an image that is still outside the document once the script has run.
+
+		decode() is the hard case: Firefox rejects it at once on a lazy image, and a script calls it
+		right after setting src, before the hooks have taken the attribute off. It is also why the last
+		image is here: it is in the HTML, below the fold, so the rewriter makes it lazy, and a script
+		decodes it. The hooks make an image eager when decode() is called on it.
+
+		Each one writes its size when it loads, and the text is displayed: an image that never loads
+		leaves "waiting" on the page, which changes the pixels. The elements declaring what each one
+		fetches stand in for the images, which are not in the document when the page settles.
+	-->
+	<script>
+		const preload = new Image();
+		preload.onload = () => report("preload", preload);
+		preload.src = "../assets/box.svg?preload";
+
+		const detached = document.createElement("img");
+		detached.addEventListener("load", () => report("detached", detached));
+		detached.src = "../assets/box.svg?detached";
+
+		const decoded = document.createElement("img");
+		decoded.src = "../assets/box.svg?decoded";
+		decoded.decode().then(() => {
+			report("decoded", decoded);
+			document.getElementById("below").append(decoded);
+		});
+
+		function report(name, image) {
+			const write = () => document.getElementById(name).textContent = name + ": " + image.naturalWidth + "x" + image.naturalHeight;
+			if (document.readyState == "loading") {
+				addEventListener("DOMContentLoaded", write);
+			} else {
+				write();
+			}
+		}
+	</script>
+</head>
+
+<body>
+	<p id="preload">preload: waiting</p>
+	<p id="detached">detached: waiting</p>
+	<p id="decoded">decoded: waiting</p>
+	<p id="in-page">in-page: waiting</p>
+	<span data-resource="../assets/box.svg?preload" data-expect="eager"></span>
+	<span data-resource="../assets/box.svg?detached" data-expect="eager"></span>
+	<span data-resource="../assets/box.svg?decoded" data-expect="eager"></span>
+	<span data-resource="../assets/box.svg?in-page" data-expect="eager"></span>
+	<div class="spacer"></div>
+	<div id="below"></div>
+	<img id="in-page-image" src="../assets/box.svg?in-page" width="200" height="150">
+	<script>
+		const inPage = document.getElementById("in-page-image");
+		inPage.decode().then(() => report("in-page", inPage));
+	</script>
+	<img src="../assets/box.svg?below" data-resource="../assets/box.svg?below" data-expect="deferred" width="200" height="150">
+	<p>End of page</p>
+</body>
+
+</html>

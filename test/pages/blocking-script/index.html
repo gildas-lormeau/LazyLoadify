@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Blocking script</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		A slow script in <head> keeps the parser waiting while the rest of the page arrives, and the
+		browser does not wait: it scans what has arrived and starts fetching the images it finds, before
+		any element exists. A content script only sees elements, so the most it can do is cut those
+		downloads short; they start again from zero once scrolled into view. Rewriting the response
+		puts loading=lazy in the bytes that scan reads. Most real pages have such a script.
+	-->
+	<script src="../assets/noop.js?delay=1000"></script>
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<div class="spacer"></div>
+	<img src="../assets/box.svg?first" data-resource="../assets/box.svg?first" data-expect="deferred" width="200" height="150">
+	<img src="../assets/box.svg?second" data-resource="../assets/box.svg?second" data-expect="deferred" width="200" height="150">
+	<img src="../assets/box.svg?third" data-resource="../assets/box.svg?third" data-expect="deferred">
+	<p>End of page</p>
+</body>
+
+</html>

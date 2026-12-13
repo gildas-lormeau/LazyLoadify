@@ -1,0 +1,13 @@
+{
+	"name": "lazyloadify",
+	"private": true,
+	"description": "Development scripts for LazyLoadify; the extension itself has no dependencies",
+	"scripts": {
+		"test": "node --test test/*.test.mjs",
+		"test:unit": "node --test test/rewriter.test.mjs",
+		"test:fidelity": "node --test test/fidelity.test.mjs"
+	},
+	"engines": {
+		"node": ">=22.4.0"
+	}
+}

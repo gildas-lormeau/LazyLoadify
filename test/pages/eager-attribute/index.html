@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Eager attribute</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		loading="eager" is a page saying that it wants this image now, whatever its position. The
+		rewriter leaves an element alone when it has a loading attribute, but the content script only
+		skipped loading="lazy": it replaced the eager image with a placeholder once its download had
+		started, and fetched it again, from zero, when it was scrolled into view.
+
+		The eager image is served late on purpose. Served at once, it is complete before the content
+		script runs, and restoring it is answered from memory: the old content script passed this
+		check while doing exactly what the check is about.
+
+		This fixture also found that the content script must check the loading attribute before it
+		reads the layout of an element. Reading it first made Firefox lay the page out before its
+		stylesheet had loaded: the spacer had no height yet, the lazy neighbour looked close to the
+		viewport, and Firefox fetched it at once. It failed one capture out of two.
+	-->
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<div class="spacer"></div>
+	<img loading="eager" src="../assets/box.svg?eager&amp;delay=1000" data-resource="../assets/box.svg?eager&amp;delay=1000" data-expect="eager" width="200" height="150">
+	<img src="../assets/box.svg?neighbour" data-resource="../assets/box.svg?neighbour" data-expect="deferred" width="200" height="150">
+	<p>End of page</p>
+</body>
+
+</html>

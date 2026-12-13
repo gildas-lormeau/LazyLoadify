@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>document.write</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		Images written by document.write while the page is parsed. Their markup never comes over the
+		network, so the response rewriter does not see it, and it goes through no setter. The content
+		script raced the browser for them and lost about one capture out of two. The hooks pass what
+		is written through the same rewriter, as a string.
+
+		The second call writes an <img> inside a script string, which must be written unchanged, and
+		text that must keep its non-ASCII characters (displayed, so a damaged string shows).
+	-->
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<pre id="from-written-script"></pre>
+	<div class="spacer"></div>
+	<script>
+		document.write('<img src="../assets/box.svg?written" data-resource="../assets/box.svg?written" data-expect="deferred" width="200" height="150">');
+		document.writeln('<p>Écrit — 書いた 😀</p><script>document.getElementById("from-written-script").textContent = "<img src=x>";<\/script>',
+			'<img src="../assets/box.svg?written-second" data-resource="../assets/box.svg?written-second" data-expect="deferred" width="200" height="150">');
+	</script>
+	<p>End of page</p>
+</body>
+
+</html>

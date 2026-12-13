@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Raw text: <img src="../assets/box.svg?in-title"></title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		Markup that is not markup: an <img> tag written in a textarea, in a script string, in an
+		attribute value, in a comment and in a CSS string. The rewriter works on bytes, not on a DOM,
+		so it has to know where tags cannot start. Each of these is displayed, so a stray
+		"loading=lazy" changes the pixels; the image at the end checks that the rewriter ran at all.
+		<img src="../assets/box.svg?in-comment">
+	-->
+	<style>
+		.attribute::after {
+			content: attr(data-markup);
+		}
+
+		.css-string::after {
+			content: '<img src="../assets/box.svg?in-css">';
+		}
+	</style>
+</head>
+
+<body>
+	<textarea rows="2" cols="60"><img src="../assets/box.svg?in-textarea"></textarea>
+	<pre id="from-script"></pre>
+	<script>
+		document.getElementById("from-script").textContent = '<img src="../assets/box.svg?in-script">' + (1 < 2 ? " <iframe src=x>" : "");
+	</script>
+	<p class="attribute" data-markup='<img src="../assets/box.svg?in-attribute">'></p>
+	<p class="css-string"></p>
+	<p>3 < 4 and 5 > 4: <b>text, not tags</b></p>
+	<div class="spacer"></div>
+	<img src="../assets/box.svg?after" data-resource="../assets/box.svg?after" data-expect="deferred" width="200" height="150">
+	<p>End of page</p>
+</body>
+
+</html>

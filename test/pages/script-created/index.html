@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Script created</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		Images and a frame that are never in the HTML the server sends: scripts create them once the
+		page is parsed, in the ways scripts do it. The rewriter never sees them.
+
+		The content script sees them too late: Firefox starts fetching an image when its src is set,
+		before the element is even in the document, so a placeholder could only cut the download short
+		and the image was fetched again when scrolled into view (a fresh browser was sometimes slow
+		enough for the content script to win, so a single capture could pass). The hooks in the page's
+		own world set loading=lazy in the setter itself, before the native one runs.
+	-->
+	<script>
+		addEventListener("DOMContentLoaded", () => {
+			const container = document.getElementById("below");
+
+			// src set, then inserted: the common way
+			const first = createImage("src-then-append");
+			first.src = "../assets/box.svg?src-then-append";
+			container.append(first);
+
+			// inserted, then src set
+			const second = createImage("append-then-src");
+			container.append(second);
+			second.src = "../assets/box.svg?append-then-src";
+
+			// through setAttribute, with srcset
+			const third = createImage("set-attribute");
+			third.setAttribute("srcset", "../assets/box.svg?set-attribute 1x");
+			container.append(third);
+
+			// a frame
+			const frame = document.createElement("iframe");
+			frame.src = "../below-the-fold/frame.html";
+			frame.dataset.resource = "../below-the-fold/frame.html";
+			frame.dataset.expect = "deferred";
+			container.append(frame);
+		});
+
+		function createImage(name) {
+			const image = document.createElement("img");
+			image.dataset.resource = "../assets/box.svg?" + name;
+			image.dataset.expect = "deferred";
+			image.width = 200;
+			image.height = 150;
+			return image;
+		}
+	</script>
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<div class="spacer"></div>
+	<div id="below"></div>
+	<p>End of page</p>
+</body>
+
+</html>

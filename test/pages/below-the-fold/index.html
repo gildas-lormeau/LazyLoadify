@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>Below the fold</title>
+	<link rel="stylesheet" href="../assets/style.css">
+	<!--
+		The case the extension exists for: images, a picture and a frame far below the viewport, in
+		plain HTML. Without the extension, Firefox fetches all of them while the page loads.
+
+		The image without dimensions matters: a lazy image with no size takes no room until it
+		loads, so a page full of them collapses and brings everything below into the viewport.
+		The picture is deferred through its img element, the one that carries the loading attribute,
+		and what it fetches is the source's srcset. The frame's own image is only requested once the
+		frame loads.
+	-->
+</head>
+
+<body>
+	<p>Visible at load</p>
+	<img src="../assets/box.svg?top" data-resource="../assets/box.svg?top" data-expect="eager" width="200" height="150">
+	<div class="spacer"></div>
+	<img src="../assets/box.svg?sized" data-resource="../assets/box.svg?sized" data-expect="deferred" width="200" height="150">
+	<img src="../assets/box.svg?unsized" data-resource="../assets/box.svg?unsized" data-expect="deferred">
+	<picture>
+		<source srcset="../assets/box.svg?picture-source" data-resource="../assets/box.svg?picture-source" data-expect="deferred">
+		<img src="../assets/box.svg?picture-fallback" width="200" height="150" alt="">
+	</picture>
+	<iframe src="frame.html" data-resource="frame.html" data-expect="deferred"></iframe>
+	<p>End of page</p>
+</body>
+
+</html>
